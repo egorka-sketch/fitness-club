@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// Logger пишет в лог метод, адрес и время обработки каждого запроса.
 func Logger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()

@@ -16,16 +16,12 @@ type UserRepo struct {
 
 var _ UserRepository = (*UserRepo)(nil)
 
-// Колонки перечислены явно, а не через SELECT *: так порядок полей
-// в Scan не сломается, когда в таблицу добавятся новые колонки.
 const userColumns = "id, name, email, phone, birth_day, role, password_hash, created_at"
 
 func NewUserRepo(pool *pgxpool.Pool) *UserRepo {
 	return &UserRepo{pool: pool}
 }
 
-// scanUser читает одну строку в User. Подходит и для QueryRow, и для rows.Next(),
-// потому что у обоих есть метод Scan.
 func scanUser(row pgx.Row) (User, error) {
 	var u User
 	var role string
@@ -39,7 +35,6 @@ func (ur *UserRepo) Create(ctx context.Context, user User) (User, error) {
 		"INSERT INTO users (name, email, phone, birth_day, role, password_hash) VALUES ($1, $2, $3, $4, $5, $6) RETURNING "+userColumns,
 		user.Name, user.Email, user.Phone, user.Birthday, string(user.Role), user.PasswordHash))
 	if err != nil {
-		// 23505 — нарушение уникальности: такой email уже есть (как с логином в лабе 9)
 		var pgerr *pgconn.PgError
 		if errors.As(err, &pgerr) && pgerr.Code == "23505" {
 			return User{}, ErrEmailTaken

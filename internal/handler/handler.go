@@ -12,12 +12,8 @@ import (
 	"github.com/egorka-sketch/fitness-club/internal/repository"
 )
 
-// clubTZ — часовой пояс клуба (Самара, UTC+4, без перехода на летнее время).
-// Все даты и время в ответах API отдаются в нём (docs/api.md, раздел 1).
 var clubTZ = time.FixedZone("Europe/Samara", 4*60*60)
 
-// Handler держит зависимости всех HTTP-обработчиков.
-// Когда появятся новые сущности (тарифы, занятия, записи), их репозитории добавляются сюда же.
 type Handler struct {
 	users    repository.UserRepository
 	sessions *auth.SessionStore
@@ -46,13 +42,10 @@ func writeJson(w http.ResponseWriter, status int, d any) {
 	json.NewEncoder(w).Encode(d)
 }
 
-// writeJsonError отвечает ошибкой в формате из docs/api.md: {"error": "...", "code": "..."}
 func writeJsonError(w http.ResponseWriter, status int, code, msg string) {
 	writeJson(w, status, map[string]string{"error": msg, "code": code})
 }
 
-// knownErrors — какие ошибки репозиториев во что превращаются в ответе.
-// Новые бизнес-ошибки (no_seats, cancel_too_late и т.д.) добавляются сюда одной строкой.
 var knownErrors = []struct {
 	err    error
 	status int

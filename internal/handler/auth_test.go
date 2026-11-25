@@ -16,7 +16,6 @@ import (
 	"github.com/egorka-sketch/fitness-club/internal/repository"
 )
 
-// fakeUsers — репозиторий в памяти вместо PostgreSQL, как fakeRepo в лабе 8
 type fakeUsers struct {
 	mu    sync.Mutex
 	users []repository.User
@@ -60,7 +59,6 @@ func (f *fakeUsers) GetByEmail(ctx context.Context, email string) (repository.Us
 
 var testSecret = []byte("test-secret-test-secret-test-sec")
 
-// newTestServer собирает те же маршруты авторизации, что и main.go
 func newTestServer(users *fakeUsers) http.Handler {
 	jm := auth.NewJWTManager(testSecret, auth.SessionTTL)
 	store := auth.NewSessionStore()
@@ -142,7 +140,6 @@ func TestRegister(t *testing.T) {
 		t.Error("в ответе не должно быть пароля или хэша")
 	}
 
-	// тот же email ещё раз, в другом регистре
 	rec = do(srv, http.MethodPost, "/api/auth/register", strings.Replace(regBody, "Ivan@Mail.ru", "IVAN@mail.ru", 1), nil)
 	if rec.Code != http.StatusConflict || errorCode(t, rec) != "email_taken" {
 		t.Fatalf("повторная регистрация: статус %d, ожидали 409 email_taken", rec.Code)
@@ -210,7 +207,6 @@ func TestMeAndLogout(t *testing.T) {
 	if rec := do(srv, http.MethodGet, "/api/auth/me", "", fake); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("выдуманный токен: статус %d, ожидали 401", rec.Code)
 	}
-	// Правильно подписанный JWT, но сессии с таким jti сервер не создавал
 	forged, _ := auth.NewJWTManager(testSecret, auth.SessionTTL).Issue(1, "admin", "no-such-session")
 	if rec := do(srv, http.MethodGet, "/api/auth/me", "", &http.Cookie{Name: auth.CookieName, Value: forged}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("JWT без сессии: статус %d, ожидали 401", rec.Code)

@@ -13,7 +13,6 @@ import (
 
 var testSecret = []byte("test-secret-test-secret-test-sec")
 
-// login делает то же, что startSession в хендлере: сессия + JWT с её id в jti
 func login(t *testing.T, jm *JWTManager, store *SessionStore, userID int, role string) (token, sid string) {
 	t.Helper()
 	sid, err := store.Create(userID, role)
@@ -36,7 +35,6 @@ func TestRequireRoleAndOptional(t *testing.T) {
 	adminOnly := RequireAuth(jm, store, RequireRole("admin", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	}))
-	// Optional ничего не запрещает, а только сообщает, кто пришёл
 	whoAmI := Optional(jm, store, func(w http.ResponseWriter, r *http.Request) {
 		if p, ok := PrincipalFrom(r.Context()); ok {
 			w.Write([]byte(p.Role))
@@ -78,8 +76,6 @@ func TestRequireRoleAndOptional(t *testing.T) {
 	}
 }
 
-// Главное отличие от «чистого» JWT: после удаления сессии правильно подписанный токен
-// с ещё не истёкшим сроком перестаёт работать
 func TestRevokedSession(t *testing.T) {
 	jm := NewJWTManager(testSecret, SessionTTL)
 	store := NewSessionStore()
@@ -131,7 +127,6 @@ func TestJWTParse(t *testing.T) {
 		RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))}}).
 		SignedString(testSecret)
 
-	// Подменяем payload (role: client → admin), подпись оставляем старую
 	parts := strings.Split(good, ".")
 	payload, _ := base64.RawURLEncoding.DecodeString(parts[1])
 	parts[1] = base64.RawURLEncoding.EncodeToString([]byte(strings.Replace(string(payload), `"client"`, `"admin"`, 1)))
@@ -157,7 +152,6 @@ func TestJWTParse(t *testing.T) {
 func TestSessionStoreExpired(t *testing.T) {
 	store := NewSessionStore()
 	token, _ := store.Create(1, "client")
-	// Просроченную сессию проще всего получить, поправив её прямо в хранилище
 	s := store.sessions[token]
 	s.Expires = s.Expires.Add(-2 * SessionTTL)
 	store.sessions[token] = s

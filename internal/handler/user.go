@@ -11,19 +11,18 @@ import (
 )
 
 const (
-	maxNameLen     = 100 // полное ФИО
-	minPasswordLen = 8   // docs/api.md, правило 6
-	maxPasswordLen = 72  // bcrypt учитывает только первые 72 байта пароля
+	maxNameLen     = 100
+	minPasswordLen = 8
+	maxPasswordLen = 72
 )
 
-var phoneRe = regexp.MustCompile(`^\+7\d{10}$`) // фронт присылает номер как +79171234567
+var phoneRe = regexp.MustCompile(`^\+7\d{10}$`)
 
-// UserResponse — пользователь в ответах API (docs/api.md, модель User). Хэша пароля здесь нет.
 type UserResponse struct {
 	ID        int     `json:"id"`
 	Name      string  `json:"name"`
 	Email     string  `json:"email"`
-	Phone     *string `json:"phone"` // null, если не указан
+	Phone     *string `json:"phone"`
 	Birthday  string  `json:"birth_day"`
 	Role      string  `json:"role"`
 	CreatedAt string  `json:"created_at"`
@@ -32,7 +31,7 @@ type UserResponse struct {
 type RegisterRequest struct {
 	Name     string  `json:"name"`
 	Email    string  `json:"email"`
-	Phone    *string `json:"phone"` // необязательное поле
+	Phone    *string `json:"phone"`
 	Birthday string  `json:"birth_day"`
 	Password string  `json:"password"`
 }
@@ -54,9 +53,6 @@ func toUserResp(u repository.User) UserResponse {
 	}
 }
 
-// validateRegister проверяет данные регистрации. Проверки имени и даты рождения —
-// из лабы 8, email, телефон и пароль добавлены для курсовой.
-// Роль не берётся из запроса: регистрация всегда создаёт клиента.
 func validateRegister(req RegisterRequest) (repository.User, error) {
 	name := strings.TrimSpace(req.Name)
 	if name == "" {
@@ -67,7 +63,6 @@ func validateRegister(req RegisterRequest) (repository.User, error) {
 	}
 
 	email := strings.ToLower(strings.TrimSpace(req.Email))
-	// ParseAddress пропустит и «Иван <ivan@mail.ru>», поэтому сравниваем результат с исходной строкой
 	addr, err := mail.ParseAddress(email)
 	if err != nil || addr.Address != email || len(email) > 254 {
 		return repository.User{}, ValErrors{Msg: "некорректный email"}

@@ -7,20 +7,14 @@ import (
 	"time"
 )
 
-// SessionTTL — сколько живёт сессия входа. Столько же живут JWT и cookie.
 const SessionTTL = 24 * time.Hour
 
-// Session — сессия входа (не путать с занятием в расписании).
 type Session struct {
 	UserID  int
 	Role    string
 	Expires time.Time
 }
 
-// SessionStore хранит сессии в памяти сервера, как в лабах 9 и 10.
-// Ключ — случайный id сессии, он же jti в JWT. Сам JWT сервер не хранит:
-// удаление сессии (выход) делает её токен недействительным раньше срока.
-// После перезапуска сервера все сессии пропадают и нужно войти заново.
 type SessionStore struct {
 	mu       sync.RWMutex
 	sessions map[string]Session
@@ -32,7 +26,6 @@ func NewSessionStore() *SessionStore {
 	}
 }
 
-// Create создаёт сессию и возвращает её id (32 случайных байта в hex).
 func (s *SessionStore) Create(userID int, role string) (string, error) {
 	b := make([]byte, 32)
 	_, err := rand.Read(b)

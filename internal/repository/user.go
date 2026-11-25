@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// Role — роль пользователя. Тренеры — отдельный справочник, войти под тренером нельзя.
 type Role string
 
 const (
@@ -17,11 +16,11 @@ const (
 type User struct {
 	ID           int
 	Name         string
-	Email        string  // всегда в нижнем регистре
-	Phone        *string // nil — телефон не указан
+	Email        string
+	Phone        *string
 	Birthday     time.Time
 	Role         Role
-	PasswordHash string // bcrypt-хэш, наружу не отдаётся
+	PasswordHash string
 	CreatedAt    time.Time
 }
 
@@ -30,8 +29,6 @@ var (
 	ErrEmailTaken = errors.New("email уже зарегистрирован")
 )
 
-// UserRepository — в лабе 9 это был AccountRepo (таблица accounts).
-// В курсовой логин — это email, а аккаунт и профиль хранятся в одной таблице users.
 type UserRepository interface {
 	Create(ctx context.Context, user User) (User, error)
 	GetByID(ctx context.Context, id int) (User, error)
