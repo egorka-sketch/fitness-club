@@ -1,0 +1,375 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Дизайн-система «Импульс» (docs/frontend-plan.md, раздел 4)
+
+   Как устроен файл:
+   1) :root            — значения токенов (цвета, шрифты, радиусы). Меняются только здесь.
+   2) @theme           — «прописка» токенов в Tailwind: из --color-accent получаются
+                         классы bg-accent, text-accent, border-accent и т. д.
+   3) @layer base      — стили по умолчанию для всей страницы.
+   4) @utility         — свои классы: заголовки, контейнер, фон с сеткой.
+   ========================================================================== */
+
+:root {
+  /* --- Цвета, раздел 4.2 --- */
+  --bg: #0b0c0e; /* фон страницы */
+  --surface-1: #121418; /* карточки */
+  --surface-2: #181b20; /* приподнятые элементы, инпуты */
+  --surface-3: #20242b; /* hover, активные пункты меню */
+  --border: #262a31; /* тонкие границы */
+  --border-strong: #343944; /* границы инпутов, разделители */
+  --text: #f2f4f5; /* основной текст */
+  --text-muted: #9ba3ae; /* вторичный текст */
+  --text-faint: #6b7280; /* подписи, плейсхолдеры */
+  --accent: #c6ff3d; /* лайм: CTA, выбранное, свободные места */
+  --accent-hover: #d4ff6b;
+  --accent-press: #a8e01f;
+  --on-accent: #0b0c0e; /* текст на лаймовом фоне */
+  --accent-soft: rgba(198, 255, 61, 0.12); /* фон бейджей и выделений */
+  --success: #3ddc97; /* «пришёл», успешные операции */
+  --warning: #ffb547; /* «мало мест», истекающий абонемент */
+  --danger: #ff5c5c; /* ошибки, «не пришёл», удаление */
+  --info: #5cc8ff; /* подсказки */
+
+  /* Цвета видов занятий: ключ color из API → цвет */
+  --class-lime: #c6ff3d;
+  --class-cyan: #4fd8ff;
+  --class-violet: #a78bfa;
+  --class-orange: #ff8a3d;
+  --class-pink: #ff5fa2;
+  --class-amber: #ffc53d;
+
+  /* --- Шрифты, раздел 4.3 --- */
+  --font-display-stack: 'Unbounded Variable', 'Manrope Variable', system-ui, sans-serif;
+  --font-sans-stack: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Размеры заголовков: clamp(минимум на телефоне, плавный рост, максимум на десктопе) */
+  --size-display: clamp(2.5rem, 1.6rem + 4.2vw, 4.5rem); /* 40 → 72 px */
+  --size-h1: clamp(2rem, 1.55rem + 2vw, 3rem); /* 32 → 48 px */
+  --size-h2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem); /* 24 → 32 px */
+  --size-h3: 1.375rem; /* 22 px */
+}
+
+/* --- Форма, раздел 4.4. Этих токенов нет среди именованных переменных плана,
+       поэтому они заданы сразу в теме Tailwind: классы rounded-control, shadow-glow --- */
+@theme {
+  --radius-control: 10px; /* кнопки и поля */
+  --radius-card: 16px; /* карточки */
+  --radius-panel: 24px; /* крупные панели */
+  --shadow-glow: 0 8px 30px -8px rgba(198, 255, 61, 0.45); /* единственная «светящаяся» тень */
+}
+
+/* inline — значит, классы подставляют var(--accent) напрямую, без промежуточной переменной */
+@theme inline {
+  /* Убираем стандартную палитру Tailwind (red-500, zinc-800…): в проекте только свои токены */
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-press: var(--accent-press);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --color-class-lime: var(--class-lime);
+  --color-class-cyan: var(--class-cyan);
+  --color-class-violet: var(--class-violet);
+  --color-class-orange: var(--class-orange);
+  --color-class-pink: var(--class-pink);
+  --color-class-amber: var(--class-amber);
+
+  --font-display: var(--font-display-stack);
+  --font-sans: var(--font-sans-stack);
+
+  /* Анимации: класс animate-<имя> */
+  --animate-overlay-in: overlay-in 200ms ease-out;
+  --animate-overlay-out: overlay-out 150ms ease-out;
+  --animate-modal-in: modal-in 200ms ease-out;
+  --animate-modal-out: modal-out 150ms ease-out;
+  --animate-pop-in: pop-in 150ms ease-out;
+  --animate-sheet-in: sheet-in 250ms ease-out;
+  --animate-sheet-out: sheet-out 200ms ease-out;
+  --animate-drawer-in: drawer-in 250ms ease-out;
+  --animate-drawer-out: drawer-out 200ms ease-out;
+  --animate-rise-in: rise-in 250ms ease-out both;
+  --animate-confetti: confetti 1s ease-out both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pulse-draw: pulse-draw 1.4s ease-out both;
+  --animate-pulse-beat: pulse-beat 3.6s ease-in-out 1.4s infinite;
+  --animate-pulse-loop: pulse-beat 1.8s linear infinite;
+
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Модалка: масштаб 0.96 → 1 плюс прозрачность (раздел 4.5) */
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes modal-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  /* Мобильное меню и шторки выезжают снизу */
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  /* Боковое меню кабинета на телефоне выезжает слева */
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes drawer-out {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  /* Карточки списка появляются снизу вверх; задержку между ними задаёт сама карточка */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  /* Частица конфетти разлетается из центра экрана; куда — задают переменные на самой частице */
+  @keyframes confetti {
+    from {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    70% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--confetti-x), calc(var(--confetti-y) + 80px))
+        rotate(var(--confetti-rotate));
+    }
+  }
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  /* Линия пульса. У пути задан pathLength=1, поэтому длина штриха меряется долями от 0 до 1. */
+  @keyframes pulse-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  /* «Удар»: короткий яркий отрезок пробегает по линии и ждёт следующего цикла */
+  @keyframes pulse-beat {
+    0% {
+      stroke-dashoffset: 0.14;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 1;
+    }
+    55%,
+    100% {
+      stroke-dashoffset: -1;
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--bg);
+    scroll-behavior: smooth;
+    /* Шапка публичной части прилипает к верху: якоря (#pricing) не должны под неё уезжать */
+    scroll-padding-top: 88px;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans-stack);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Видимый фокус с клавиатуры: лаймовое кольцо 2 px с отступом 2 px (раздел 4.7) */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* Tailwind v4 по умолчанию оставляет кнопкам обычный курсор — возвращаем «руку» */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  /* Раздел 4.5: при «уменьшить движение» в настройках системы все анимации отключаются */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --- Заголовки. Unbounded, H1 и H2 — капсом (раздел 4.3) --- */
+@utility heading-display {
+  font-family: var(--font-display-stack);
+  font-size: var(--size-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+@utility heading-1 {
+  font-family: var(--font-display-stack);
+  font-size: var(--size-h1);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+@utility heading-2 {
+  font-family: var(--font-display-stack);
+  font-size: var(--size-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+@utility heading-3 {
+  font-family: var(--font-display-stack);
+  font-size: var(--size-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+/* Крупные цифры: время занятия, цены, статистика. Цифры одной ширины, чтобы не «прыгали» */
+@utility numeric {
+  font-family: var(--font-display-stack);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* --- Контейнер: до 1200 px, поля 16 px на телефоне и 24 px от 640 px (раздел 4.4) --- */
+@utility container-page {
+  width: 100%;
+  max-width: 1248px; /* 1200 px содержимого + поля по 24 px */
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 640px) {
+    padding-inline: 24px;
+  }
+}
+
+/* --- Фон hero и страниц входа: сетка, лаймовое пятно, шум (раздел 4.4) --- */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+@utility bg-glow {
+  background-image: radial-gradient(
+    closest-side,
+    rgba(198, 255, 61, 0.08),
+    rgba(198, 255, 61, 0) 100%
+  );
+}
+@utility bg-noise {
+  /* Шум рисует SVG-фильтр feTurbulence, картинка вшита прямо в CSS */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Скелетон: светлая полоса бежит по серой плашке.
+   Скругление по умолчанию задано здесь же; класс rounded-full на элементе его перекрывает */
+@utility skeleton {
+  border-radius: var(--radius-control);
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    var(--surface-3) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Фон аватара с инициалами: спокойный градиент от серого к лаймовому оттенку */
+@utility bg-avatar {
+  background-image: linear-gradient(
+    135deg,
+    var(--surface-3) 0%,
+    color-mix(in srgb, var(--accent) 30%, var(--surface-2)) 100%
+  );
+}
+
+/* Горизонтальные ленты (тренеры, тарифы, дни недели) прокручиваются без полосы прокрутки */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

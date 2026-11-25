@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:18
+    container_name: fitness-db
+    environment:
+      POSTGRES_USER: fitness
+      POSTGRES_PASSWORD: fitness
+      POSTGRES_DB: fitness
+    ports:
+      - "5433:5432" # 5433 снаружи, чтобы не конфликтовать с базой из лабы 8 на 5432
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+volumes:
+  pgdata:
