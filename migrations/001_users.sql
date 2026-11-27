@@ -14,6 +14,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_key ON users (lower(email));
 INSERT INTO users (name, email, phone, birth_day, role, password_hash) VALUES
     ('Макарова Анна Викторовна', 'admin@impulse.ru', '+79270000001', '1988-04-12', 'admin',
      '$2a$10$fo71VWtHzpCMlP3txYMwne4csjOy4SWpT67b17GGcF9NZocqG8bmG'),
-    ('Иванов Иван Сергеевич', 'ivanov@impulse.ru', '+79171234567', '2001-03-15', 'client',
+    ('Клиентов Иван Сергеевич', 'client@impulse.ru', '+79171234567', '2001-03-15', 'client',
      '$2a$10$fo71VWtHzpCMlP3txYMwne4csjOy4SWpT67b17GGcF9NZocqG8bmG')
 ON CONFLICT DO NOTHING;

@@ -62,7 +62,7 @@ var testSecret = []byte("test-secret-test-secret-test-sec")
 func newTestServer(users *fakeUsers) http.Handler {
 	jm := auth.NewJWTManager(testSecret, auth.SessionTTL)
 	store := auth.NewSessionStore()
-	h := NewHandler(users, store, jm)
+	h := NewHandler(users, nil, store, jm)
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/auth/register", h.Register)
 	mux.HandleFunc("POST /api/auth/login", h.Login)

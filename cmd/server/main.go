@@ -43,13 +43,17 @@ func main() {
 	}
 	jm := auth.NewJWTManager(secret, auth.SessionTTL)
 	sessions := auth.NewSessionStore()
-	h := handler.NewHandler(repository.NewUserRepo(pool), sessions, jm)
+	h := handler.NewHandler(repository.NewUserRepo(pool), repository.NewCatalogRepo(pool), sessions, jm)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/auth/register", h.Register)
 	mux.HandleFunc("POST /api/auth/login", h.Login)
 	mux.HandleFunc("POST /api/auth/logout", auth.Optional(jm, sessions, h.Logout))
 	mux.HandleFunc("GET /api/auth/me", auth.RequireAuth(jm, sessions, h.Me))
+
+	mux.HandleFunc("GET /api/class-types", h.ListClassTypes)
+	mux.HandleFunc("GET /api/trainers", h.ListTrainers)
+	mux.HandleFunc("GET /api/tariffs", h.ListTariffs)
 
 	server := &http.Server{
 		Addr:              addr,

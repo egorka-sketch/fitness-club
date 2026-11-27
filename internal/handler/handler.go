@@ -16,13 +16,15 @@ var clubTZ = time.FixedZone("Europe/Samara", 4*60*60)
 
 type Handler struct {
 	users    repository.UserRepository
+	catalog  repository.CatalogRepository
 	sessions *auth.SessionStore
 	tokens   *auth.JWTManager
 }
 
-func NewHandler(users repository.UserRepository, sessions *auth.SessionStore, tokens *auth.JWTManager) *Handler {
+func NewHandler(users repository.UserRepository, catalog repository.CatalogRepository, sessions *auth.SessionStore, tokens *auth.JWTManager) *Handler {
 	return &Handler{
 		users:    users,
+		catalog:  catalog,
 		sessions: sessions,
 		tokens:   tokens,
 	}
