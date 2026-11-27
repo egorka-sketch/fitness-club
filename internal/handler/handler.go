@@ -21,6 +21,10 @@ type Handler struct {
 	tokens   *auth.JWTManager
 }
 
+func today() time.Time {
+	n := time.Now().In(clubTZ)
+	return time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, clubTZ)
+}
 func NewHandler(users repository.UserRepository, catalog repository.CatalogRepository, sessions *auth.SessionStore, tokens *auth.JWTManager) *Handler {
 	return &Handler{
 		users:    users,
