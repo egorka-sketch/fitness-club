@@ -43,7 +43,7 @@ func main() {
 	}
 	jm := auth.NewJWTManager(secret, auth.SessionTTL)
 	sessions := auth.NewSessionStore()
-	h := handler.NewHandler(repository.NewUserRepo(pool), repository.NewCatalogRepo(pool), sessions, jm)
+	h := handler.NewHandler(repository.NewUserRepo(pool), repository.NewCatalogRepo(pool), repository.NewMembershipRepo(pool), repository.NewSessionRepo(pool), repository.NewBookingRepo(pool), sessions, jm)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/auth/register", h.Register)
@@ -54,6 +54,14 @@ func main() {
 	mux.HandleFunc("GET /api/class-types", h.ListClassTypes)
 	mux.HandleFunc("GET /api/trainers", h.ListTrainers)
 	mux.HandleFunc("GET /api/tariffs", h.ListTariffs)
+	mux.HandleFunc("GET /api/me/memberships", auth.RequireAuth(jm, sessions, auth.RequireRole("client", h.ListMemberships)))
+	mux.HandleFunc("POST /api/me/memberships", auth.RequireAuth(jm, sessions, auth.RequireRole("client", h.BuyMembership)))
+	mux.HandleFunc("GET /api/sessions", auth.Optional(jm, sessions, h.ListSessions))
+	mux.HandleFunc("POST /api/sessions/{id}/bookings", auth.RequireAuth(jm, sessions, auth.RequireRole("client", h.CreateBooking)))
+	mux.HandleFunc("POST /api/bookings/{id}/cancel", auth.RequireAuth(jm, sessions, auth.RequireRole("client", h.CancelBooking)))
+	mux.HandleFunc("GET /api/me/bookings", auth.RequireAuth(jm, sessions, auth.RequireRole("client", h.ListMyBookings)))
+	mux.HandleFunc("POST /api/sessions", auth.RequireAuth(jm, sessions, auth.RequireRole("admin", h.CreateSession)))
+	mux.HandleFunc("POST /api/sessions/{id}/cancel", auth.RequireAuth(jm, sessions, auth.RequireRole("admin", h.CancelSession)))
 
 	server := &http.Server{
 		Addr:              addr,

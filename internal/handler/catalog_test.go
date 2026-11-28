@@ -31,7 +31,7 @@ func (f *fakeCatalog) ListActiveTariffs(context.Context) ([]repository.Tariff, e
 }
 
 func catalogServer(c *fakeCatalog) http.Handler {
-	h := NewHandler(nil, c, nil, nil)
+	h := NewHandler(nil, c, nil, nil, nil, nil, nil)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/class-types", h.ListClassTypes)
 	mux.HandleFunc("GET /api/trainers", h.ListTrainers)

@@ -1,6 +1,10 @@
 package repository
 
-import "time"
+import (
+	"context"
+	"errors"
+	"time"
+)
 
 type Membership struct {
 	ID           int
@@ -15,4 +19,11 @@ type Membership struct {
 	TariffName   string
 	VisitsLimit  *int
 	DurationDays int
+}
+
+var ErrHasActiveMembership = errors.New("у клиента уже есть абонемент")
+
+type MembershipRepository interface {
+	ListByUser(ctx context.Context, userID int) ([]Membership, error)
+	Buy(ctx context.Context, userID, tariffID int, today time.Time) (Membership, error)
 }

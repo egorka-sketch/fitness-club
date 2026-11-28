@@ -101,7 +101,7 @@ type listResponse[T any] struct {
 
 ## Этап 1. Справочники — эндпоинты 5–7 (≈1,5–2 ч, 25.11)
 
-- [ ] **Модели.** `repository/catalog.go`: `Trainer`, `ClassType`, `Tariff` и интерфейс
+- [x] **Модели.** `repository/catalog.go`: `Trainer`, `ClassType`, `Tariff` и интерфейс
   ```go
   type CatalogRepository interface {
       ListClassTypes(ctx context.Context) ([]ClassType, error)  // ORDER BY name
@@ -111,10 +111,10 @@ type listResponse[T any] struct {
   ```
   NULL-поля — указатели: `PhotoURL *string`, `VisitsLimit *int`.
   Удобно `pgx.CollectRows(rows, pgx.RowToStructByName[Trainer])` с тегами `db:"…"`.
-- [ ] **Хендлеры.** `handler/catalog.go`: `ListClassTypes`, `ListTrainers`, `ListTariffs` → `200 listResponse`.
+- [x] **Хендлеры.** `handler/catalog.go`: `ListClassTypes`, `ListTrainers`, `ListTariffs` → `200 listResponse`.
   Для справочников можно отдавать структуры репозитория с json-тегами: поля совпадают с api.md один в один.
-- [ ] **Маршруты** в `main.go` без middleware: `GET /api/class-types`, `/api/trainers`, `/api/tariffs`.
-- [ ] **Тест.** Хендлер с фейковым репозиторием: пустой список приходит как `"items":[]`.
+- [x] **Маршруты** в `main.go` без middleware: `GET /api/class-types`, `/api/trainers`, `/api/tariffs`.
+- [x] **Тест.** Хендлер с фейковым репозиторием: пустой список приходит как `"items":[]`.
 - **Готово, когда** на страницах «Тренеры» и «Тарифы» данные из базы: 5 тренеров, 4 тарифа без «Утреннего».
 
 ## Этап 2. Абонементы — эндпоинты 14–15 (≈2–3 ч, 26.11)
